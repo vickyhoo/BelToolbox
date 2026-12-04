@@ -1,3 +1,7 @@
+# Bel Toolbox 1.0.8-dev
+
+- Fix a tooltip argument error when hovering the Mage trade helper's food and water buttons.
+
 # Bel Toolbox 1.0.7
 
 - Add a Battleground chat shortcut using the client's instance chat channel (/i), with configurable visibility and text/block colors. Replace the Combat Log shortcut with the Chinese label 战 for battleground chat.
