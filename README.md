@@ -4,90 +4,127 @@
 
 Author: **Bel** · License: **MIT** · Current version: **1.0.8-dev**
 
-消耗品条：在 EUI → 贝尔工具箱 → 消耗品条开启（默认关闭）。鼠标移入展开，左键使用，展开项右键设为当前选项。支持食物、饮水、红药、蓝药、治疗石、法力宝石、绷带、合剂、药剂、抗性药水和武器附魔。武器附魔在脱战后可一键用于兼容的已装备武器或鱼竿。空类别保留灰色按钮以保持位置稳定。未知或增益食物需手动指定，已知普通食物与魔法制造食物可自动选择。战斗中不根据背包变化自动切换物品，脱战后更新。位置使用 EUI 解锁模式，按键使用 EUI 快速键位绑定模式（/kb），并在原窗口保存或取消。
+Bel Toolbox adds the small tools EllesmereUI does not cover: Mage and consumable bars, a chat shortcut bar, profession profit, richer tooltips and a set of interface tweaks. All settings live inside EUI, positions use EUI Unlock Mode, and keybinds use EUI Quick Keybind Mode (`/kb`).
 
-可开启“隐藏空类别”，设置每行按钮个数、按钮间距和类别顺序。达到设定个数后自动换行。按钮大小支持 18–64，间距为 0 时图标直接相接。开启 `/kb` 时空类别临时显示，便于绑定按键。鼠标移入自动展开同类物品，展开方向根据屏幕剩余空间自动选择；左键使用单个物品，右键设为当前选项，点击“自动”清除指定并恢复自动选择。展开项在战斗中也可通过安全按钮使用／指定，新增或耗尽物品在脱战后更新。类别勾选和排序使用 EUI 的可拖拽下拉设置。带增益的杂味炖肉等食物需手动指定。合剂、药剂和抗性药水也需手动指定默认项，避免自动选错职业效果或抗性类型；“自动”会清除这三类的指定。新类别追加在既有顺序之后，默认每行仍为 7 个，可在设置中调整。
+[中文说明](#中文说明)
 
-## Features
+## Requirements
 
-- **Consumables bar:** secure hover flyouts, per-character choices, item counts and cooldowns, EUI drag ordering, adaptive expansion, configurable size/spacing/wrapping, and Quick Keybind Mode (/kb). The Weapon Enhancements category applies temporary buffs and fishing lures to compatible equipped gear with one click out of combat. Off by default.
-
-- **Mage Bar:** teleport/portal flyouts, mana gems, conjure food and water, rank-specific casting and remembered spell selection. EUI drag ordering and visibility, automatic or manual expansion direction, 18–64 button sizes, 0–16 spacing and configurable buttons per row. Supports EUI Unlock Mode.
-- **Merchant assistant:** Shift-click EUI Bulk Buy to purchase ordinary gold items by the piece. Also marks learned recipes.
-- **Bags and mail:** bag shortcuts, mail recipient shortcuts, favorites and recent contacts.
-- **Bag shortcuts:** optional automatic weapon buff targeting and Mage comprehension-scroll shortcuts outside combat.
-- **Tooltips:** item/spell title icons, AFK/DND status beside player names, class/reaction/quality borders and configurable text colors.
-- **Profession helper:** estimated recipe-list profit and return percentage using installed Auctionator, TradeSkillMaster or CraftProfit price APIs; preserves skill-up arrows and supports difficulty-colored recipe names.
-- **Chat:** configurable channel shortcuts, original micro-menu artwork, and an EUI chat-copy window with dragging, resizing, name/text search, channel colors and class-colored player names.
-- **Ship/zeppelin timers:** countdowns below EUI world-map transport icons and, when installed, OpenMap's native dock icons. Labels follow each map's icon visibility and use the same built-in schedules and recorded-track calibration while standing aboard. Disabled by default.
-- **Interface utilities:** quick focus with optional control marker, map resize handle, EUI window-movement integration, animated resting indicator, native quest-object sparkles and compact raid-tool extensions.
+- WoW Forever client (Interface 16001).
+- [EllesmereUI](https://www.curseforge.com/wow/addons/ellesmereui) (required). Some features need the matching EUI module, such as Bags, Chat, Resource Bars or Data Bars.
+- Optional: Auctionator, TradeSkillMaster or CraftProfit for prices; OpenMap for dock-icon timers.
 
 ## Installation
 
-`main` is reserved for formal releases. Ongoing development, fixes and beta iterations are maintained on `dev`.
+1. Install EllesmereUI.
+2. Extract the release ZIP so that `Interface/AddOns/BelToolbox/BelToolbox.toc` exists. If you used GitHub's **Code → Download ZIP**, rename `BelToolbox-main` to `BelToolbox`.
+3. Restart the game or `/reload`.
 
-分支约定：`dev` 用于功能开发、修复和测试版本；`main` 仅用于正式发布。
+Open **EUI → Bel Toolbox**, or type `/bel` (`/beltoolbox`).
 
-正式版本合并到 `main` 后，GitHub Actions 自动发布相同 ZIP 和本次更新日志到 GitHub Release 与 CurseForge。[发布流程与失败重试说明](docs/RELEASING.md)。
+## Features
 
-1. Install EllesmereUI for your WoW Forever client.
-2. Download a release ZIP and extract its `BelToolbox` folder into `Interface/AddOns/`.
-3. If using GitHub's **Code → Download ZIP**, rename the extracted `BelToolbox-main` folder to `BelToolbox`.
-4. Confirm that `Interface/AddOns/BelToolbox/BelToolbox.toc` exists, then restart the game or run `/reload`.
+Features marked *(off by default)* must be enabled in settings.
 
-Settings are in **EUI → Bel Toolbox**, or enter `/bel` / `/beltoolbox`.
+### Mage Bar
 
-### 中文安装说明
+- Teleport and portal flyouts, mana gems, conjured food and water, with per-spell rank selection and remembered choices.
+- Drag ordering, visibility per category, 18–64 px buttons, 0–16 px spacing, buttons per row, growth and flyout direction.
+- **Mage trade helper** *(off by default)*: food and water buttons next to the trade window show bag counts and add one conjured stack per click. Existing trade items are kept and trades are never confirmed for you.
 
-将插件文件夹命名为 `BelToolbox`，放入无限服客户端的 `Interface/AddOns/`，确认目录内直接包含 `BelToolbox.toc`。设置入口为 **EUI → 贝尔工具箱**，也可输入 `/bel`。
+### Consumables Bar *(off by default)*
 
-聊天复制窗口增强提供总开关，关闭后恢复 EUI 原始窗口和内容；此前三个选项均关闭的设置会自动保持关闭。移动与拉伸、搜索可分别控制。启用移动与拉伸后，可拖动顶部移动、拖动右下角调整大小，并记忆位置和尺寸。搜索框可按角色名或正文筛选，清空后恢复全部消息。角色名称优先保留 EUI 原有颜色，再通过其他消息中的同一角色颜色和已知职业信息补齐，未知职业保留原色，正文保留频道颜色；染色选项位于 **界面增强 → 聊天复制窗口**。
+- One button per category: food, drink, healing and mana potions, healthstones, mana gems, bandages, flasks, elixirs, resistance potions and weapon enhancements.
+- Hover to expand, left-click to use, right-click an item to make it the default for this character. **Auto** picks known food and conjured items; buff food, flasks, elixirs and resistance potions are chosen manually.
+- Weapon enhancements (oils, stones, fishing lures) apply to a compatible equipped item in one click out of combat.
+- Hide empty categories, wrap after N buttons, adjust size and spacing, and drag to reorder. Works in combat through secure buttons; bag changes are applied after combat.
 
-船与飞艇倒计时默认关闭，位于 **界面增强 → 船与飞艇倒计时**。启用后会自动开启 EUI 的地图标记和交通图标，保留其他地图分类的原有设置。图标下白色表示等待抵达，金色表示等待出发；一个图标关联多条航线时显示最近一班，鼠标提示列出各航线及校准时间。无数据时显示 `?`。航行时站定一段时间可自动校准，校准记录按服务器保存。内置时刻表在服务器重启后可能偏移，乘船校准后更新。当前版本仅处理已有船／飞艇航线，不含电车、航线绘制、动态船只或玩家同步。
+### Chat Bar
 
-商人助手开启时会启用 EUI 批量购买，普通金币商品可按实际件数输入（如面包输入 1 即请求购买 1 个），总价按每包价格折算。货币兑换、唯一物品沿用 EUI 的购买流程，高价金币购买保留确认。
+- Shortcut buttons for Say, Yell, Guild, Party, Raid, Battleground (/i), General, Trade, LookingForGroup, World, Roll 1–100, Macros, Dungeon journal and a gold-ledger addon.
+- Text, color-block or labeled-block style; per-button visibility and colors.
 
-资源条生命条的预估治疗位于 **界面增强 → 资源条 → 生命条预估治疗**，默认关闭。启用后以半透明绿色显示自己及他人即将给予的治疗，跟随 EUI 生命条的尺寸、方向和可见性；超出最大生命值的部分不显示。需要启用 EUI 资源条模块及其中的生命条。头像框体的同类功能直接使用 EUI 自带的「治疗预测」设置。
+### Tooltips
 
-## Dependencies and compatibility
+- Item and spell icons beside tooltip titles, and item level on equipment that does not show it.
+- AFK/DND status beside player names.
+- Class, reaction and item-quality border and text colors.
+- Estimated auction costs for recipe materials and Waylaid Crate bundles, and a disenchant preview with chances and prices (needs a price addon).
 
-法师交易助手位于 **法师动作条 → 法师交易助手**，默认关闭。交易时显示放水、放食物按钮及背包总数量；每次点击把一组完整或不足一组的魔法物品放入空交易格，优先法师动作条当前选定等级，再优先较小堆叠。制造和等级选择仍使用现有法师动作条，不会自动确认交易。
+### Profession Helper
 
-邮箱助手的「我的小号」中，直接点击角色名称即可填入收件人；列表底部的「删除小号记录」子菜单可选择要移除的角色。删除只移除该小号列表的记录，收藏及最近收件人不受影响；重新登录该角色后会自动加入。
+- Profit and return percentage in the recipe list, by auction or vendor sale, from Auctionator, TradeSkillMaster or CraftProfit prices. Skill-up arrows are kept; recipe names can be colored by difficulty.
+- Profession cooldown reminders at login and when a cooldown finishes.
 
-交易回执位于 **界面增强 → 交易 → 交易回执密语**，默认关闭。开启后，仅在系统确认交易成功时向对方发送一条物品、数量及金币摘要；齿轮可关闭收到的内容。取消、失败、空交易及战斗中不发送，过长内容汇总为物品组数。GearInsight 自带回执开启时工具箱不重复发送。此功能不保存历史账本。
+### Merchant and Bags
 
-- Designed for **WoW Forever / Interface 16001** and the local EllesmereUI Forever APIs used by this version.
-- EllesmereUI is a required TOC dependency and loads before Bel Toolbox. Missing or disabled EUI prevents Bel Toolbox from loading. Install the relevant optional EUI modules for their corresponding integrations.
-- In the game addon manager, Bel Toolbox is grouped under EllesmereUI.
-- Profession profit needs a supported price-provider addon with usable price data. CraftProfit is optional. No auction scanner is bundled.
-- If CraftProfit's own recipe-row tags are enabled, they take priority to avoid duplicate tags.
-- Some EUI extensions use guarded internal interfaces and may need updates after EUI changes.
+- **Enhance EUI Bulk Buy**: Shift-click an ordinary gold item to buy it by the piece. Currency and unique items keep EUI's behavior.
+- Learned recipes get a green tint and check mark at merchants, in bags, the guild bank and the Auction House.
+- Bag shortcuts: Auto Weapon Buff *(off by default)* and Mage comprehension scrolls, out of combat.
+- Mail contacts at the mailbox: your alts, favorites and recent recipients fill the recipient field. Mail is never sent automatically.
+
+### Interface Enhancements
+
+- **Maps and windows**: move and scale Blizzard windows through EUI Shifter; drag the map corner to resize it in windowed mode.
+- **Loot**: move Group Loot in EUI Unlock Mode; show Need, Greed and Pass counts on roll buttons *(off by default)*.
+- **Ship and zeppelin timers** *(off by default)*: arrival and departure countdowns under EUI map transport icons and OpenMap dock icons. Stand still aboard to calibrate.
+- **Trade receipt whispers** *(off by default)*: after a successful trade, whisper a summary of items and gold to your trade partner.
+- **Chat copy window**: drag, resize, search by name or text, keep channel colors and class-colored names.
+- **Data bars**: original Bel Toolbox micro-menu icons, optionally class-colored.
+- **Newly learned spells** *(off by default)*: a panel listing new spells and ranks, with an option to replace lower ranks on your action bars.
+- **Player frame**: animated resting indicator.
+- **Resource bars**: incoming-heal prediction on EUI's resource health bar *(off by default)*.
+- **Raid tools**: custom background and marker opacity for EUI's compact raid tools, plus a reset-instances button.
+- **Quick focus**: set focus with a modifier-click or Alt + F, with an optional raid marker.
+- **Minimap**: collect the ItemRack Forever button into EUI's minimap group.
+- **Quest item sparkles**: use the native quest-object sparkles instead of outlines.
 
 ## Notes
 
-- Auto Weapon Buff is **off by default**. Modifier keys preserve normal bag behavior. Disable competing BuyEmAll/weapon-buff/scroll shortcuts when using their replacements.
-- Use EUI's Offline Bank and Item Counts for cross-character inventory, and Expand Vendor UI for a four-column merchant grid. Open each character's bank to populate EUI's own snapshots.
-- Mail shortcuts fill the recipient only; they do not send mail automatically.
-- Profit is an estimate after the configured AH cut (default 5%). Basic-material costs are included; optional reagents, auction deposits and self-crafted intermediate chains are excluded. Missing prices show a dash.
-- Chinese and English strings are maintained in `Locales.lua`; other clients fall back to English.
+- Use EUI's own **Offline Bank / Item Counts** for cross-character inventory and **Expand Vendor UI** for a four-column merchant. Bel Toolbox no longer duplicates them.
+- Profit is an estimate after the AH cut (default 5%). Basic materials are counted; optional reagents, deposits and self-crafted intermediates are not. Missing prices show a dash.
+- Built-in transport schedules may drift after a server restart. Ride once to recalibrate.
+- Some extensions use guarded EUI internals and may need an update after EUI changes.
 
-## Diagnostics and verification
+## Localization
 
-- /belmagedebug: read-only Mage Bar visibility, icon, geometry and cached/live spell-count and anchor diagnostics. Run while a button appears missing; no settings or frames are changed.
+English, 简体中文 and Русский (by roxlab). Other clients fall back to English. Strings live in `Locales.lua`; translations are welcome as pull requests.
 
-- `/belchatdebug on`, `/belchatdebug`, `/belchatdebug off`: opt-in chat-copy color diagnostics. Open the copy window with enhancements on and off, then dump the last four snapshots. Reports color tokens and player-link labels without message bodies; nothing is saved or polled.
-- `/belmerchantdebug`: one-shot native/override amount text, font, geometry and visibility diagnostics while Bulk Buy is open. Read-only; no purchases or rendering changes.
+## Reporting problems
+
+Open an issue on [GitHub](https://github.com/vickyhoo/BelToolbox/issues) with the Bel Toolbox, EUI and client versions, steps to reproduce and the Lua error. Read-only diagnostics, safe to run and paste:
+
+- `/belmagedebug`: Mage Bar visibility and layout.
+- `/belchatdebug on`, `/belchatdebug`, `/belchatdebug off`: chat-copy colors, without message bodies.
+- `/belmerchantdebug`: Bulk Buy text and layout.
 - `/belbagdebug`: bag shortcut eligibility.
-- `/belmaildebug`: mail recipient API diagnostics.
-- `/belprofitdebug on`, `/belprofitdebug`, `/belprofitdebug off`: opt-in, bounded profession tooltip diagnostics. Disabled by default, no polling or saved trace.
+- `/belmaildebug`: mail recipient APIs.
+- `/belprofitdebug on`, `/belprofitdebug`, `/belprofitdebug off`: profession tooltip pricing.
 
-Lua syntax and simulated regression checks cover the supported integrations. Beta client behavior, prices, UI layout and EUI compatibility still need in-game verification; mock checks are not a live performance benchmark.
+## 中文说明
 
-When reporting a problem, include the addon/EUI/client versions, steps to reproduce and any relevant Lua error or opt-in diagnostic output. Remove unrelated chat or character details before posting.
+贝尔工具箱为无限服 EllesmereUI 补充 EUI 没有的功能。设置入口：**EUI → 贝尔工具箱**，或输入 `/bel`。位置使用 EUI 解锁模式，按键使用 EUI 快速键位绑定（`/kb`）。
+
+**安装**：先安装 EllesmereUI，把插件文件夹命名为 `BelToolbox` 放进 `Interface/AddOns/`，确认目录内直接包含 `BelToolbox.toc`，然后重启游戏或 `/reload`。
+
+**功能一览**（标注“默认关闭”的需在设置中开启）：
+
+- **法师动作条**：传送／传送门展开、法力宝石、造水造食物，可按等级施放并记住选择；支持拖拽排序、尺寸、间距、每行个数和展开方向。**法师交易助手**（默认关闭）在交易窗口旁显示放水、放食物按钮及背包数量，每次放入一组，不会自动确认交易。
+- **消耗品条**（默认关闭）：食物、饮水、红蓝药、治疗石、法力宝石、绷带、合剂、药剂、抗性药水、武器附魔各一个按钮。鼠标移入展开，左键使用，右键设为本角色默认；“自动”可选择普通食物和魔法制造物品，增益食物、合剂、药剂和抗性药水需手动指定。武器附魔脱战后一键用于兼容的武器或鱼竿。战斗中可用，背包变化在脱战后更新。
+- **聊天条**：说、喊、公会、小队、团队、战场（/i）、综合、交易、寻求组队、世界、掷骰 1–100、宏、副本手册和金币账本插件快捷键；支持文字、色块、带字色块三种样式及按钮颜色。
+- **鼠标提示**：物品／法术标题图标、装备等级、玩家 AFK／DND 状态、职业／阵营／品质颜色；配方材料和遗劫的板条箱材料估价、分解预览（需价格插件）。
+- **专业助手**：配方列表显示利润和回报率，可选拍卖或卖店，价格来自 Auctionator、TradeSkillMaster 或 CraftProfit；保留升级箭头，可按难度给配方名着色。另有专业冷却提醒。
+- **商人与背包**：增强 EUI 批量购买，按件购买普通金币商品；已学配方在商人、背包、公会银行和拍卖行显示绿色勾。背包快捷操作含自动武器附魔（默认关闭）和法师领悟卷轴；邮箱联系人可一键填入小号、收藏或最近收件人，不会自动发信。
+- **界面增强**：地图与窗口移动、地图拖角缩放；解锁模式移动 Roll 点窗口、Roll 点人数统计（默认关闭）；船与飞艇倒计时（默认关闭，乘船站定自动校准）；交易回执密语（默认关闭）；聊天复制窗口拖动、缩放、搜索和颜色保留；数据条贝尔图标；新学技能面板（默认关闭）；动态休息图标；资源条预估治疗（默认关闭）；团队工具背景和标记透明度、重置副本按钮；快速焦点；收纳 ItemRack 小地图按钮；原生任务物品闪光。
+
+跨角色背包统计和四列商人界面请使用 EUI 自带的离线银行／物品计数和扩展商人界面。
+
+## Development
+
+`dev` is for ongoing work; `main` is reserved for releases. Merging a release into `main` publishes the same ZIP and changelog to GitHub Releases and CurseForge. See [docs/RELEASING.md](docs/RELEASING.md).
 
 ## License and artwork
 
-Code is licensed under [MIT](LICENSE), copyright © 2026 Bel. The bundled micro-menu artwork is original Bel Toolbox artwork; the project logo was generated for this project. DockWatch ship/zeppelin route data is bundled under its MIT license; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). RS/NDui artwork, DockWatch UI/media/network modules and user SavedVariables are not bundled. Blizzard assets referenced by in-game paths remain part of the game client.
+Code is licensed under [MIT](LICENSE), copyright © 2026 Bel. The micro-menu artwork is original to Bel Toolbox; the logo was generated for this project. DockWatch ship and zeppelin route data is bundled under its MIT license; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Blizzard assets referenced by in-game paths remain part of the game client.
 
-See [CHANGELOG.md](CHANGELOG.md) for the current release notes.
+See [CHANGELOG.md](CHANGELOG.md) for release notes.
