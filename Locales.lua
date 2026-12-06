@@ -934,6 +934,7 @@ local translations = {
         ["Show AFK and DND status in player tooltips."] = "在玩家鼠标提示中显示暂离和勿扰状态。",
         ["Enable status tooltips"] = "启用状态提示",
         ["Append status text to player tooltips. Applies the next time a tooltip is shown."] = "在玩家姓名右侧显示带尖括号的状态文字。",
+        ["Show status beside the player name in angle brackets."] = "在玩家姓名右侧显示带尖括号的状态文字。",
         ["Show AFK status"] = "显示暂离状态",
         ["Show AFK text in the client language."] = "显示客户端语言对应的暂离文字。",
         ["Show DND status"] = "显示勿扰状态",

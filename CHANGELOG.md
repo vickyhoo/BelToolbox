@@ -1,6 +1,8 @@
 # Bel Toolbox 1.0.8-dev
 
 - Fix a tooltip argument error when hovering the Mage trade helper's food and water buttons.
+- Fix a Lua error when opening the Auction House with TradeSkillMaster or another addon that replaces the default browse list (learned-recipe marking).
+- Translate the player status tooltip option description in Simplified Chinese.
 
 # Bel Toolbox 1.0.7
 
