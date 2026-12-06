@@ -2,7 +2,7 @@
 
 Quality-of-life extensions for **EllesmereUI on WoW Forever**.
 
-Author: **Bel** · License: **MIT** · Current version: **1.0.8-dev**
+Author: **Bel** · License: **MIT** · Current version: **1.0.8**
 
 Bel Toolbox adds the small tools EllesmereUI does not cover: Mage and consumable bars, a chat shortcut bar, profession profit, richer tooltips and a set of interface tweaks. All settings live inside EUI, positions use EUI Unlock Mode, and keybinds use EUI Quick Keybind Mode (`/kb`).
 

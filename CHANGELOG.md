@@ -1,9 +1,10 @@
-# Bel Toolbox 1.0.8-dev
+# Bel Toolbox 1.0.8
 
 - Add Russian (ruRU) localization, contributed by roxlab.
 - Fix a tooltip argument error when hovering the Mage trade helper's food and water buttons.
 - Fix a Lua error when opening the Auction House with TradeSkillMaster or another addon that replaces the default browse list (learned-recipe marking).
 - Translate the player status tooltip option description in Simplified Chinese.
+- Rewrite the README around current features and add a Simplified Chinese README.
 
 # Bel Toolbox 1.0.7
 
