@@ -11,7 +11,7 @@
 ## 每次发布
 
 1. 在 `dev` 完成功能和验证。
-2. 将 `BelToolbox.toc` 的版本改为新的正式 `x.y.z`，更新 README 版本。
+2. 将 `BelToolbox.toc` 的版本改为新的正式 `x.y.z`，更新 README.md 中的版本号（README.zh-CN.md 不写版本号）。
 3. 在 `CHANGELOG.md` 顶部编写 `# Bel Toolbox x.y.z` 及本次更新内容。将本轮开发版本的改动整理到该节；历史章节保留在后面。
 4. 提交 `dev → main` PR。自动检查版本、打包文件和发布脚本；PR 检查不会使用 CF 密钥或发布。
 5. 合并到 `main` 后自动触发发布，无需手动建 tag。

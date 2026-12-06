@@ -1,12 +1,12 @@
 # Bel Toolbox for EllesmereUI
 
-贝尔工具箱 · Quality-of-life extensions for **EllesmereUI on WoW Forever**.
+Quality-of-life extensions for **EllesmereUI on WoW Forever**.
 
 Author: **Bel** · License: **MIT** · Current version: **1.0.8-dev**
 
 Bel Toolbox adds the small tools EllesmereUI does not cover: Mage and consumable bars, a chat shortcut bar, profession profit, richer tooltips and a set of interface tweaks. All settings live inside EUI, positions use EUI Unlock Mode, and keybinds use EUI Quick Keybind Mode (`/kb`).
 
-[中文说明](#中文说明)
+[简体中文说明 / Chinese README](README.zh-CN.md)
 
 ## Requirements
 
@@ -100,24 +100,6 @@ Open an issue on [GitHub](https://github.com/vickyhoo/BelToolbox/issues) with th
 - `/belbagdebug`: bag shortcut eligibility.
 - `/belmaildebug`: mail recipient APIs.
 - `/belprofitdebug on`, `/belprofitdebug`, `/belprofitdebug off`: profession tooltip pricing.
-
-## 中文说明
-
-贝尔工具箱为无限服 EllesmereUI 补充 EUI 没有的功能。设置入口：**EUI → 贝尔工具箱**，或输入 `/bel`。位置使用 EUI 解锁模式，按键使用 EUI 快速键位绑定（`/kb`）。
-
-**安装**：先安装 EllesmereUI，把插件文件夹命名为 `BelToolbox` 放进 `Interface/AddOns/`，确认目录内直接包含 `BelToolbox.toc`，然后重启游戏或 `/reload`。
-
-**功能一览**（标注“默认关闭”的需在设置中开启）：
-
-- **法师动作条**：传送／传送门展开、法力宝石、造水造食物，可按等级施放并记住选择；支持拖拽排序、尺寸、间距、每行个数和展开方向。**法师交易助手**（默认关闭）在交易窗口旁显示放水、放食物按钮及背包数量，每次放入一组，不会自动确认交易。
-- **消耗品条**（默认关闭）：食物、饮水、红蓝药、治疗石、法力宝石、绷带、合剂、药剂、抗性药水、武器附魔各一个按钮。鼠标移入展开，左键使用，右键设为本角色默认；“自动”可选择普通食物和魔法制造物品，增益食物、合剂、药剂和抗性药水需手动指定。武器附魔脱战后一键用于兼容的武器或鱼竿。战斗中可用，背包变化在脱战后更新。
-- **聊天条**：说、喊、公会、小队、团队、战场（/i）、综合、交易、寻求组队、世界、掷骰 1–100、宏、副本手册和金币账本插件快捷键；支持文字、色块、带字色块三种样式及按钮颜色。
-- **鼠标提示**：物品／法术标题图标、装备等级、玩家 AFK／DND 状态、职业／阵营／品质颜色；配方材料和遗劫的板条箱材料估价、分解预览（需价格插件）。
-- **专业助手**：配方列表显示利润和回报率，可选拍卖或卖店，价格来自 Auctionator、TradeSkillMaster 或 CraftProfit；保留升级箭头，可按难度给配方名着色。另有专业冷却提醒。
-- **商人与背包**：增强 EUI 批量购买，按件购买普通金币商品；已学配方在商人、背包、公会银行和拍卖行显示绿色勾。背包快捷操作含自动武器附魔（默认关闭）和法师领悟卷轴；邮箱联系人可一键填入小号、收藏或最近收件人，不会自动发信。
-- **界面增强**：地图与窗口移动、地图拖角缩放；解锁模式移动 Roll 点窗口、Roll 点人数统计（默认关闭）；船与飞艇倒计时（默认关闭，乘船站定自动校准）；交易回执密语（默认关闭）；聊天复制窗口拖动、缩放、搜索和颜色保留；数据条贝尔图标；新学技能面板（默认关闭）；动态休息图标；资源条预估治疗（默认关闭）；团队工具背景和标记透明度、重置副本按钮；快速焦点；收纳 ItemRack 小地图按钮；原生任务物品闪光。
-
-跨角色背包统计和四列商人界面请使用 EUI 自带的离线银行／物品计数和扩展商人界面。
 
 ## Development
 
