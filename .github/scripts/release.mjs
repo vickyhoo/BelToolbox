@@ -22,7 +22,7 @@ export function releaseInfo(toc, changelog) {
 
 export function packagePaths(paths, toc) {
   const selected = paths.filter(p => /^[^/]+\.(lua|toc)$/.test(p) || /^(Data|Media)\//.test(p)
-    || ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'CHANGELOG.md'].includes(p));
+    || ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'README.zh-CN.md', 'CHANGELOG.md'].includes(p));
   for (const name of ['BelToolbox.toc', 'Media/Logo.tga', 'LICENSE', 'THIRD_PARTY_NOTICES.md']) {
     requireThat(selected.includes(name), `Required package file missing: ${name}`);
   }

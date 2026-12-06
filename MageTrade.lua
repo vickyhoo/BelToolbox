@@ -93,7 +93,7 @@ local function Build()
         button:SetScript("OnClick",function()Give(kind)end)
         button:SetScript("OnEnter",function(self)
             GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
-            GameTooltip:SetText(ns.L("Click to add one conjured stack. Existing trade items are preserved."),1,1,1,true)
+            GameTooltip:SetText(ns.L("Click to add one conjured stack. Existing trade items are preserved."),1,1,1,1,true)
             local stacks=Collect(kind)
             if stacks[1]then
                 local name,_,_,_,level=C_Item.GetItemInfo(stacks[1].id)

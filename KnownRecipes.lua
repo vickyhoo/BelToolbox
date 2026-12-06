@@ -124,10 +124,16 @@ function ns.RefreshKnownRecipeSurfaces()
     local scroll=AuctionHouseFrame and AuctionHouseFrame.BrowseResultsFrame and AuctionHouseFrame.BrowseResultsFrame.ItemList and AuctionHouseFrame.BrowseResultsFrame.ItemList.ScrollBox
     if scroll then
         if not hooked[scroll]then hooked[scroll]=true;hooksecurefunc(scroll,"Update",ns.RefreshKnownRecipeSurfaces)end
-        for _,row in ipairs(scroll:GetFrames()or {})do
-            for _,cell in ipairs(row.cells or {})do
-                local key=cell.rowData and cell.rowData.itemKey
-                if cell.Icon then Paint(cell,key and key.itemID)end
+        -- Auction replacements such as TradeSkillMaster hide the default browse list before its
+        -- ScrollBox gets a view, and GetFrames() errors without one. The Update hook repaints
+        -- once the default list is actually shown.
+        local view=scroll.GetView and scroll:GetView()or scroll.view
+        if view and scroll:IsVisible()then
+            for _,row in ipairs(scroll:GetFrames()or {})do
+                for _,cell in ipairs(row.cells or {})do
+                    local key=cell.rowData and cell.rowData.itemKey
+                    if cell.Icon then Paint(cell,key and key.itemID)end
+                end
             end
         end
     end
