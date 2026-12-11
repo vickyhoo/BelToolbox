@@ -1,3 +1,7 @@
+# Bel Toolbox 1.0.9-dev
+
+- Fix loot choice counts and player lists when multiple rolls share a loot history key or identical items roll under separate keys.
+
 # Bel Toolbox 1.0.8
 
 - Add Russian (ruRU) localization, contributed by roxlab.

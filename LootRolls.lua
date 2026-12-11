@@ -105,25 +105,42 @@ local function Draw(frame, counts, players)
     end
 end
 
+local function DropIdentity(encounterID,key,item)
+    return encounterID..":"..key..":"..item
+end
 local function FindDrops()
-    local used, candidates = {}, {}
+    local used, candidates, drops = {}, {}, {}
     for _, match in pairs(matches) do
-        used[match.encounterID .. ":" .. match.key] = true
+        used[DropIdentity(match.encounterID,match.key,match.item)] = true
     end
     for _, encounter in ipairs(history.GetAllEncounterInfos() or {}) do
         local encounterID = encounter.encounterID
         if Plain(encounterID) and type(encounterID) == "number" then
             for _, drop in ipairs(history.GetSortedDropsForEncounter(encounterID) or {}) do
-                local item, key = ItemKey(drop.itemHyperlink), drop.lootListKey
-                if item and Plain(key) and type(key) == "number" and not used[encounterID .. ":" .. key]
-                    and Plain(drop.winner) and Plain(drop.allPassed) and not drop.winner and not drop.allPassed then
-                    if candidates[item] == nil then candidates[item] = { encounterID = encounterID, key = key }
-                    else candidates[item] = false end
+                local item = ItemKey(drop.itemHyperlink)
+                local key=drop.lootListKey
+                if not Plain(key)then key=nil end
+                if key==nil then key=drop.lootListID end
+                if item and Plain(key) and type(key)=="number"then
+                    local identity=DropIdentity(encounterID,key,item)
+                    -- Identical items under the same keys remain ambiguous.
+                    if drops[identity]==nil then drops[identity]=drop else drops[identity]=false end
+                    if not used[identity] and Plain(drop.winner) and Plain(drop.allPassed)
+                        and not drop.winner and not drop.allPassed then
+                        candidates[item]=candidates[item]or{}
+                        candidates[item][#candidates[item]+1]={encounterID=encounterID,key=key,item=item,identity=identity}
+                    end
                 end
             end
         end
     end
-    return candidates
+    for _,list in pairs(candidates)do
+        table.sort(list,function(a,b)
+            if a.encounterID~=b.encounterID then return a.encounterID<b.encounterID end
+            return a.key<b.key
+        end)
+    end
+    return candidates,drops
 end
 
 local function Update()
@@ -131,24 +148,32 @@ local function Update()
     wipe(playerLists)
     if not enabled then return end
 
-    local active, unpaired = {}, {}
+    local active = {}
     local container = GroupLootContainer
     for _, frame in pairs(container and container.rollFrames or {}) do
         local id = frame.rollID
         if frame:IsShown() and Plain(id) and type(id) == "number" then
             local item = ItemKey(GetLootRollItemLink(id))
             active[#active + 1] = { frame = frame, id = id, item = item }
-            if item and not matches[id] then unpaired[item] = (unpaired[item] or 0) + 1 end
+            if matches[id]and matches[id].item~=item then matches[id]=nil end
         end
     end
-    local candidates = next(unpaired) and FindDrops() or {}
+    -- Forever can file different items under the same encounter/list key.
+    -- Read the whole list, and bind repeated items oldest-roll/lowest-key first.
+    local candidates,drops=FindDrops()
+    table.sort(active,function(a,b)return a.id<b.id end)
+    local nextCandidate={}
     for _, roll in ipairs(active) do
         local match = matches[roll.id]
-        if not match and roll.item and unpaired[roll.item] == 1 then
-            match = candidates[roll.item] or nil
+        if not match and roll.item then
+            local list=candidates[roll.item]or{}
+            local index=nextCandidate[roll.item]or 1
+            while list[index]and not drops[list[index].identity]do index=index+1 end
+            match=list[index]
+            nextCandidate[roll.item]=index+1
             matches[roll.id] = match
         end
-        local drop = match and history.GetSortedInfoForDrop(match.encounterID, match.key)
+        local drop = match and drops[DropIdentity(match.encounterID,match.key,match.item)]
         local counts, players
         if drop and ItemKey(drop.itemHyperlink) == roll.item and Plain(drop.rollInfos) and type(drop.rollInfos) == "table" then
             counts = {}
@@ -181,7 +206,7 @@ end
 
 function ns.RefreshLootRollCounts()
     local wanted = ns.GetEnhancements().lootRollCounts == true and history
-        and history.GetAllEncounterInfos and history.GetSortedDropsForEncounter and history.GetSortedInfoForDrop
+        and history.GetAllEncounterInfos and history.GetSortedDropsForEncounter
         and GetLootRollItemLink and true or false
     if wanted == enabled then return end
     enabled = wanted
