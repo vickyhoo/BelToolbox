@@ -9,14 +9,40 @@ local checkSpellbook
 local generation=0
 local PAGE_SIZE=8
 local MAX_ACTION_SLOTS=180
+local dismissed={}
+-- Toggleable hunter abilities can be flagged passive on Forever.
+local toggles={[1494]=true,[19878]=true,[19879]=true,[19880]=true,[19882]=true,
+    [19883]=true,[19884]=true,[19885]=true,[13163]=true,[13165]=true,
+    [5118]=true,[13159]=true,[13161]=true,[20043]=true,[14318]=true,
+    [14319]=true,[14320]=true,[14321]=true,[14322]=true}
+-- Profession-rank grants are not usable class abilities.
+local professionRanks={[25229]=true,[25230]=true,[28894]=true,[28895]=true,[28897]=true}
 local function Enabled()return ns.GetEnhancements().newSpells==true end
 local function Plain(value)return not (issecretvalue and issecretvalue(value))end
 local function SpellSlot(id)
     local book=C_SpellBook
     if not book or not book.FindSpellBookSlotForSpell then return end
-    return book.FindSpellBookSlotForSpell(id,true)
+    return book.FindSpellBookSlotForSpell(id,true,true)
+end
+local function Eligible(id,slot,bank,info)
+    if professionRanks[id]then return false end
+    info=info or (C_SpellBook.GetSpellBookItemInfo and C_SpellBook.GetSpellBookItemInfo(slot,bank))
+    if info and (info.isTradeSkill or info.isTradeskill or (info.isHidden and not toggles[id]))then return false end
+    local kind=info and info.itemType or C_SpellBook.GetSpellBookItemType(slot,bank)
+    if kind~=Enum.SpellBookItemType.Spell and kind~=Enum.SpellBookItemType.Flyout then return false end
+    local passive
+    if info then passive=info.isPassive else passive=C_SpellBook.IsSpellBookItemPassive(slot,bank)end
+    return not passive or toggles[id]==true
+end
+local function Pickup(id)
+    local slot,bank=SpellSlot(id)
+    if not slot then return end
+    if C_SpellBook.PickupSpellBookItem and C_SpellBook.GetSpellBookItemType(slot,bank)==Enum.SpellBookItemType.Spell then
+        C_SpellBook.PickupSpellBookItem(slot,bank)
+    else C_Spell.PickupSpell(id)end
 end
 local function RemoveSpell(id)
+    if id then dismissed[id]=true end
     for index,spell in ipairs(spells)do
         if spell==id then table.remove(spells,index);listed[id]=nil;return end
     end
@@ -51,7 +77,7 @@ local function Upgrade(id)
     local slots=LowerRankSlots(id)
     if #slots==0 then return end
     for _,slot in ipairs(slots)do
-        if not pcall(C_Spell.PickupSpell,id)then return end
+        if not pcall(Pickup,id)then return end
         local cursorKind,_,_,cursorSpell=GetCursorInfo()
         if cursorKind~="spell"then return end
         if not Plain(cursorSpell)or (cursorSpell and cursorSpell~=id)then ClearCursor();return end
@@ -98,7 +124,7 @@ local function Show()
             button:RegisterForDrag("LeftButton");button:RegisterForClicks("RightButtonUp")
             button:SetScript("OnDragStart",function(self)
                 if self.spell and not InCombatLockdown()and not GetCursorInfo()and SpellSlot(self.spell)then
-                    C_Spell.PickupSpell(self.spell)
+                    Pickup(self.spell)
                     local kind,_,_,cursorSpell=GetCursorInfo()
                     if kind=="spell"then
                         drag={spell=self.spell,cursorSpell=Plain(cursorSpell)and cursorSpell or nil}
@@ -155,10 +181,10 @@ local function Show()
     panel:Show()
 end
 local function AddSpell(id)
+    if dismissed[id]then return false end
     local slot,bank=SpellSlot(id)
     if not slot then return nil end
-    if listed[id]or C_SpellBook.IsSpellBookItemPassive(slot,bank)
-        or C_SpellBook.GetSpellBookItemType(slot,bank)~=Enum.SpellBookItemType.Spell then return false end
+    if listed[id]or not Eligible(id,slot,bank)then return false end
     if knownSpells then knownSpells[id]=true end
     spells[#spells+1]=id;listed[id]=true
     return true
@@ -174,9 +200,21 @@ local function ReadSpellbook()
         if line and not line.offSpecID then
             for slot=line.itemIndexOffset+1,line.itemIndexOffset+line.numSpellBookItems do
                 local info=book.GetSpellBookItemInfo(slot,bank)
-                if info and info.itemType==Enum.SpellBookItemType.Spell and not info.isPassive
-                    and Plain(info.spellID)and type(info.spellID)=="number"and info.spellID>0 then
+                if info and info.itemType==Enum.SpellBookItemType.Spell
+                    and Plain(info.spellID)and type(info.spellID)=="number"and info.spellID>0
+                    and Eligible(info.spellID,slot,bank,info)then
                     active[info.spellID]=true
+                elseif info and Enum.SpellBookItemType.Flyout and info.itemType==Enum.SpellBookItemType.Flyout
+                    and GetFlyoutInfo and GetFlyoutSlotInfo then
+                    local flyout=info.actionID
+                    if Plain(flyout)and type(flyout)=="number"then
+                        local _,_,count=GetFlyoutInfo(flyout)
+                        for child=1,count or 0 do
+                            local id,override,known=GetFlyoutSlotInfo(flyout,child)
+                            if known and Plain(id)and type(id)=="number"and not professionRanks[id]
+                                and (toggles[id]or not(C_Spell.IsSpellPassive and C_Spell.IsSpellPassive(id)))then active[id]=true end
+                        end
+                    end
                 end
             end
         end
@@ -196,7 +234,8 @@ local function Flush()
                 table.sort(learned)
                 for _,id in ipairs(learned)do pending[#pending+1]=id end
             end
-            knownSpells=current
+            knownSpells=knownSpells or{}
+            for id in pairs(current)do knownSpells[id]=true end
         end
     end
     local added,retry
@@ -258,3 +297,12 @@ events:SetScript("OnEvent",function(_,event,id,_,guildPerk)
 end)
 SLASH_BELNEWSPELLS1="/belnewspells"
 SlashCmdList.BELNEWSPELLS=Show
+SLASH_BELNEWSPELLDEBUG1="/belnewspelldebug"
+SlashCmdList.BELNEWSPELLDEBUG=function()
+    for _,id in ipairs(spells)do
+        local slot,bank=SpellSlot(id)
+        local kind=slot and C_SpellBook.GetSpellBookItemType(slot,bank)
+        print("Bel Toolbox: new-spell id="..id.." slot="..tostring(slot).." type="..tostring(kind)
+            .." icon="..tostring(C_Spell.GetSpellTexture(id)))
+    end
+end
