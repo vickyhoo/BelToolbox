@@ -226,7 +226,7 @@ local registered = EUI.RegisterPlugin(addonName, {
                 Header("Chat filtering")
                 local filterRow=Toggle("Filter public chat ads",function()return ns.GetChatFilter().enabled==true end,
                     function(v)ns.GetChatFilter().enabled=v;ns.RefreshChatFilter()end,
-                    "Filter Chinese service ads in chat and overhead bubbles. Your own messages are exempt. Disabled by default.")
+                    "Filter spam and Chinese service ads in chat and speech bubbles. No keywords required. Your own messages are exempt.")
                 if EUI.BuildInlineCog and not EUI._prebuilding then
                     local function FilterOption(key,label,default)
                         return {type="toggle",label=L(label),
@@ -243,6 +243,7 @@ local registered = EUI.RegisterPlugin(addonName, {
                             FilterOption("bubbles","Hide matching speech bubbles",true),
                             FilterOption("enchant","Enchanting ads and price lists",true),
                             FilterOption("mage","Mage food, water and portal ads",true),
+                            FilterOption("burst","Hide similar messages from the third in 15s",true),
                             FilterOption("repeatLong","Hide repeated long messages for 60s",false),
                             {type="input",label=L("Block words (comma-separated)"),inputWidth=185,inputJustify="LEFT",commitOnBlur=true,
                                 get=function()return ns.GetChatFilter().words or "" end,

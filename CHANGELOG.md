@@ -1,6 +1,6 @@
 # Bel Toolbox 1.0.9-dev
 
-- Add an opt-in Chinese service ad filter for public channels, Say, Yell and readable chat bubbles, with custom block words and optional repeat suppression.
+- Filter service ads and bursts of similar messages in public channels, Say, Yell and readable chat bubbles. Enable chat filtering to use automatic spam detection without setting any keywords.
 - Keep dismissed new spells removed during the session, use native spellbook pickup, include hunter toggles/flyout spells, and filter hidden/profession-rank entries.
 - Fix loot choice counts and player lists when multiple rolls share a loot history key or identical items roll under separate keys.
 

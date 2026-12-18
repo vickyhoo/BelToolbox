@@ -85,6 +85,67 @@ local function mine(author, guid)
     return author == name or (readable(realm) and author == name.."-"..realm)
 end
 
+-- A rolling window only needs the two most recent arrivals per message family.
+-- Keep the original sample so small edits cannot drift into unrelated messages.
+local bursts = {}
+local function pairsOf(row)
+    if not row.pairs then
+        local counts, previous = {}, nil
+        for char in row.text:gmatch("[^\128-\191][\128-\191]*") do
+            if previous then
+                local pair = previous .. char
+                counts[pair] = (counts[pair] or 0) + 1
+            end
+            previous = char
+        end
+        row.pairs = counts
+    end
+    return row.pairs
+end
+
+local function similar(a, b)
+    if a.guard ~= b.guard then return false end
+    if a.text == b.text then return true end
+    if a.size < 12 or b.size < 12 then return false end
+    -- Require 80% overlap in adjacent UTF-8 character pairs, counting repeats.
+    local required = 0.8 * (math.max(a.size, b.size) - 1)
+    if math.min(a.size, b.size) - 1 < required then return false end
+    local counts, hits = pairsOf(b), 0
+    for pair, n in pairs(pairsOf(a)) do
+        if counts[pair] then
+            hits = hits + math.min(n, counts[pair])
+            if hits >= required then return true end
+        end
+    end
+    return false
+end
+
+local function burst(msg, key, author, now)
+    local text = compact(key)
+    if text == "" then text = key end
+    local _, size = text:gsub("[^\128-\191]", "")
+    -- Keep prices, quantities and linked IDs distinct. Short replies like "+1"
+    -- are common from multiple players, so only combine those per speaker.
+    local guard = size < 4 and author or ""
+    for num in key:gmatch("%d+%.?%d*") do guard = guard .. ":" .. num end
+    for link in msg:gmatch("|H([^|]+)|h") do guard = guard .. "|" .. link end
+    local row = {text=text, size=size, guard=guard, last=now}
+    for i = #bursts, 1, -1 do
+        local old = bursts[i]
+        if now - old.last >= 15 then break end
+        if similar(row, old) then
+            local suppress = old.previous and now - old.previous < 15
+            old.previous, old.last = old.last, now
+            table.remove(bursts, i)
+            bursts[#bursts+1] = old
+            return suppress == true
+        end
+    end
+    if #bursts >= 256 then table.remove(bursts, 1) end
+    bursts[#bursts+1] = row
+    return false
+end
+
 -- Chat filters can run once per tab (or never if another addon already filtered the
 -- message). Also listen for the original Say/Yell event so bubbles work independently.
 local hidden, keep, muted, repeats, decisions = {}, {}, {}, {}, {}
@@ -101,6 +162,9 @@ local function decide(_, event, msg, author, _, _, _, _, _, _, _, _, line, guid)
     if key == "" then return false end
     local exempt = cfg[kind] == false or mine(author, guid)
     local block = not exempt and ad(key, cfg)
+    if not exempt and not block and cfg.burst ~= false then
+        block = burst(msg, key, author, now)
+    end
     if not exempt and not block and cfg.repeatLong then
         local _, length = key:gsub("[^\128-\191]", "")
         if length >= 12 then
@@ -158,7 +222,7 @@ local function release(f)
 end
 local function clear()
     for f in pairs(hidden) do release(f) end
-    wipe(keep); wipe(muted); wipe(decisions); wipe(repeats)
+    wipe(keep); wipe(muted); wipe(decisions); wipe(repeats); wipe(bursts)
     events:Hide()
 end
 
