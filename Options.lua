@@ -226,7 +226,7 @@ local registered = EUI.RegisterPlugin(addonName, {
                 Header("Chat filtering")
                 local filterRow=Toggle("Automatic spam filtering",function()return ns.GetChatFilter().enabled==true end,
                     function(v)ns.GetChatFilter().enabled=v;ns.RefreshChatFilter()end,
-                    "Hide the third and later similar messages within the selected time window. Your own messages are exempt.")
+                    "Show the first message and hide similar messages for the selected interval. Hidden repeats do not restart the timer. Your own messages are exempt.")
                 if EUI.BuildInlineCog and not EUI._prebuilding then
                     local windows={}
                     for _,seconds in ipairs(ns.ChatFilterWindows)do windows[seconds]=L("%d seconds",seconds)end
@@ -239,7 +239,7 @@ local registered = EUI.RegisterPlugin(addonName, {
                         title=L("Automatic spam filtering"),minWidth=320,
                         anchorTo=filterRow,relPoint="RIGHT",gap=70,chain=false,
                         rows={
-                            {type="dropdown",label=L("Detection window"),values=windows,order=ns.ChatFilterWindows,
+                            {type="dropdown",label=L("Repeat interval"),values=windows,order=ns.ChatFilterWindows,
                                 get=ns.ChatFilterWindow,set=function(v)ns.GetChatFilter().seconds=v;ns.RefreshChatFilter()end},
                             FilterOption("channel","Public channels (General, Trade, etc.)"),
                             FilterOption("say","Say (/say)"),

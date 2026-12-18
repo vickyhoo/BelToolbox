@@ -47,9 +47,18 @@ local function mine(author, guid)
     return author == name or (readable(realm) and author == name.."-"..realm)
 end
 
--- A rolling window only needs the two most recent arrivals per message family.
--- Keep the original sample so small edits cannot drift into unrelated messages.
-local bursts = {}
+-- Only admitted messages start a timer. Keep each sample until its own deadline,
+-- even if a busy channel fills up with unrelated messages in the meantime.
+local displayed, nextCleanup = {}, 0
+local function expireMessages(now)
+    for guard, group in pairs(displayed) do
+        for text, row in pairs(group) do
+            if row.expires <= now then group[text] = nil end
+        end
+        if not next(group) then displayed[guard] = nil end
+    end
+    nextCleanup = now + 5
+end
 local function pairsOf(row)
     if not row.pairs then
         local counts, previous = {}, nil
@@ -66,9 +75,7 @@ local function pairsOf(row)
 end
 
 local function similar(a, b)
-    if a.guard ~= b.guard then return false end
-    if a.text == b.text then return true end
-    if a.size < 12 or b.size < 12 then return false end
+    if b.size < 12 then return false end
     -- Require 80% overlap in adjacent UTF-8 character pairs, counting repeats.
     local required = 0.8 * (math.max(a.size, b.size) - 1)
     if math.min(a.size, b.size) - 1 < required then return false end
@@ -82,7 +89,7 @@ local function similar(a, b)
     return false
 end
 
-local function burst(msg, key, author, now, window)
+local function isRepeat(msg, key, author, now, window)
     local text = compact(key)
     if text == "" then text = key end
     local _, size = text:gsub("[^\128-\191]", "")
@@ -91,20 +98,17 @@ local function burst(msg, key, author, now, window)
     local guard = size < 4 and author or ""
     for num in key:gmatch("%d+%.?%d*") do guard = guard .. ":" .. num end
     for link in msg:gmatch("|H([^|]+)|h") do guard = guard .. "|" .. link end
-    local row = {text=text, size=size, guard=guard, last=now}
-    for i = #bursts, 1, -1 do
-        local old = bursts[i]
-        if now - old.last >= window then break end
-        if similar(row, old) then
-            local suppress = old.previous and now - old.previous < window
-            old.previous, old.last = old.last, now
-            table.remove(bursts, i)
-            bursts[#bursts+1] = old
-            return suppress == true
+    if now >= nextCleanup then expireMessages(now) end
+    local group = displayed[guard]
+    if not group then group = {}; displayed[guard] = group end
+    if group[text] and group[text].expires > now then return true end
+    local row = {text=text, size=size, expires=now+window}
+    if size >= 12 then
+        for _, old in pairs(group) do
+            if old.expires > now and similar(row, old) then return true end
         end
     end
-    if #bursts >= 256 then table.remove(bursts, 1) end
-    bursts[#bursts+1] = row
+    group[text] = row
     return false
 end
 
@@ -125,7 +129,7 @@ local function decide(_, event, msg, author, _, _, _, _, _, _, _, _, line, guid)
     local key = plain(msg)
     if key == "" then return false end
     local exempt = cfg[kind] == false or mine(author, guid)
-    local block = not exempt and burst(msg, key, author, now, window)
+    local block = not exempt and isRepeat(msg, key, author, now, window)
     decisions[id] = block
     if kind ~= "channel" and cfg.bubbles ~= false and C_ChatBubbles and C_ChatBubbles.GetAllChatBubbles then
         -- Native bubbles expose text but no reliable sender. Prefer showing identical
@@ -137,7 +141,7 @@ local function decide(_, event, msg, author, _, _, _, _, _, _, _, _, line, guid)
         elseif muted[key] then
             muted[key] = nil -- A fresh allowed line can outlive a short detection window.
         else
-            -- Learn the pool on the first two lines, before a repeat reuses it.
+            -- Learn the pool on the first line, before a repeat reuses it.
             if not block then scanBubbles(now, true) end
             return block
         end
@@ -183,7 +187,8 @@ local function release(f)
 end
 local function clear()
     for f in pairs(hidden) do release(f) end
-    wipe(keep); wipe(muted); wipe(decisions); wipe(bursts)
+    wipe(keep); wipe(muted); wipe(decisions); wipe(displayed)
+    nextCleanup = 0
     fastFrames, elapsed = 0, 0
     events:Hide()
 end
