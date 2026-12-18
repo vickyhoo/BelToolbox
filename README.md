@@ -2,7 +2,7 @@
 
 Quality-of-life extensions for **EllesmereUI on WoW Forever**.
 
-Author: **Bel** · License: **MIT** · Current version: **1.0.8**
+Author: **Bel** · License: **MIT** · Current version: **1.0.9**
 
 Bel Toolbox adds the small tools EllesmereUI does not cover: Mage and consumable bars, a chat shortcut bar, profession profit, richer tooltips and a set of interface tweaks. All settings live inside EUI, positions use EUI Unlock Mode, and keybinds use EUI Quick Keybind Mode (`/kb`).
 
@@ -69,6 +69,8 @@ Features marked *(off by default)* must be enabled in settings.
 - **Loot**: move Group Loot in EUI Unlock Mode; show Need, Greed and Pass counts on roll buttons *(off by default)*.
 - **Ship and zeppelin timers** *(off by default)*: arrival and departure countdowns under EUI map transport icons and OpenMap dock icons. Stand still aboard to calibrate.
 - **Trade receipt whispers** *(off by default)*: after a successful trade, whisper a summary of items and gold to your trade partner.
+- **Automatic spam filtering** *(off by default)* shows the first message and hides similar messages for 5, 10, 15 (default), 30, 60 or 120 seconds. Hidden repeats do not restart the timer. Use the cog to select the interval and toggle public channels, Say, Yell and matching speech bubbles.
+  - Filtering combines senders at 4 characters and recognizes minor edits at 12 characters. Prices, quantities and links are compared separately. Your own messages are exempt. Bubbles are matched by text outside instances when readable.
 - **Chat copy window**: drag, resize, search by name or text, keep channel colors and class-colored names.
 - **Data bars**: original Bel Toolbox micro-menu icons, optionally class-colored.
 - **Newly learned spells** *(off by default)*: a panel listing new spells and ranks, with an option to replace lower ranks on your action bars.

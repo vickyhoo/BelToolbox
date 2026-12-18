@@ -1,3 +1,11 @@
+# Bel Toolbox 1.0.9
+
+- Add opt-in automatic spam filtering for public channels, Say, Yell and matching chat bubbles. Show the first message and suppress similar messages for 5 to 120 seconds without extending the interval on each repeat.
+- Reduce flicker by hiding repeated Say and Yell bubbles as they appear, including recycled frames and EUI overlays.
+- Recognize similar long lists across senders when stat values repeat or change order, while keeping explicit prices and linked items distinct.
+- Improve dragging and dismissing newly learned spells such as Warrior Charge. Include Hunter Aspects and Tracking spells and filter out hidden entries and profession ranks.
+- Fix Need, Greed and Pass counts and player tooltips when rolling on multiple items at once, including identical items with separate loot records.
+
 # Bel Toolbox 1.0.8
 
 - Add Russian (ruRU) localization, contributed by roxlab.

@@ -223,6 +223,31 @@ local registered = EUI.RegisterPlugin(addonName, {
                 Toggle("Collect the ItemRack minimap button",function()return ns.GetEnhancements().collectItemRack==true end,
                     function(v)ns.GetEnhancements().collectItemRack=v;ns.RefreshItemRackButton()end,
                     "Let EUI group the ItemRack Forever button. Keep the minimap button enabled in ItemRack's settings.")
+                Header("Chat filtering")
+                local filterRow=Toggle("Automatic spam filtering",function()return ns.GetChatFilter().enabled==true end,
+                    function(v)ns.GetChatFilter().enabled=v;ns.RefreshChatFilter()end,
+                    "Show the first message and hide similar messages for the selected interval. Hidden repeats do not restart the timer. Your own messages are exempt.")
+                if EUI.BuildInlineCog and not EUI._prebuilding then
+                    local windows={}
+                    for _,seconds in ipairs(ns.ChatFilterWindows)do windows[seconds]=L("%d seconds",seconds)end
+                    local function FilterOption(key,label)
+                        return {type="toggle",label=L(label),
+                            get=function()return ns.GetChatFilter()[key]~=false end,
+                            set=function(v)ns.GetChatFilter()[key]=v;ns.RefreshChatFilter()end}
+                    end
+                    EUI.BuildInlineCog(filterRow,{
+                        title=L("Automatic spam filtering"),minWidth=320,
+                        anchorTo=filterRow,relPoint="RIGHT",gap=70,chain=false,
+                        rows={
+                            {type="dropdown",label=L("Repeat interval"),values=windows,order=ns.ChatFilterWindows,
+                                get=ns.ChatFilterWindow,set=function(v)ns.GetChatFilter().seconds=v;ns.RefreshChatFilter()end},
+                            FilterOption("channel","Public channels (General, Trade, etc.)"),
+                            FilterOption("say","Say (/say)"),
+                            FilterOption("yell","Yell (/yell)"),
+                            FilterOption("bubbles","Hide matching speech bubbles"),
+                        },
+                    })
+                end
                 Header("Chat Copy Window")
                 Toggle("Enable chat copy enhancements",ns.IsChatCopyEnabled,
                     function(v)local db=ns.GetSettings();db.chatCopy=db.chatCopy or {};db.chatCopy.enabled=v;ns.RefreshChatCopy()end,
