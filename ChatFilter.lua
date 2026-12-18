@@ -37,6 +37,10 @@ local function compact(s)
     return (s:gsub("[%p]", ""):gsub("，",""):gsub("、",""):gsub("。",""):gsub("／",""):gsub("·","")
         :gsub("！",""):gsub("？",""):gsub("～",""):gsub("：",""))
 end
+local function bubbleKey(text)
+    -- The same hyperlink can render without its chat brackets above the speaker.
+    return (text:gsub("[%[%]]", ""):gsub("：", ":"))
+end
 
 local function mine(author, guid)
     local player = UnitGUID("player")
@@ -76,8 +80,10 @@ end
 
 local function similar(a, b)
     if b.size < 12 then return false end
-    -- Require 80% overlap in adjacent UTF-8 character pairs, counting repeats.
-    local required = 0.8 * (math.max(a.size, b.size) - 1)
+    -- Lists may spell out a repeated bonus or omit a few entries. Use the mean
+    -- pair count for those lists (Dice overlap), keeping ordinary chat stricter.
+    local length = a.list and (a.size + b.size) / 2 or math.max(a.size, b.size)
+    local required = 0.8 * (length - 1)
     if math.min(a.size, b.size) - 1 < required then return false end
     local counts, hits = pairsOf(b), 0
     for pair, n in pairs(pairsOf(a)) do
@@ -89,20 +95,44 @@ local function similar(a, b)
     return false
 end
 
+local units = {g=true, s=true, c=true, ["金"]=true, ["银"]=true, ["铜"]=true,
+    ["组"]=true, ["个"]=true, ["件"]=true, ["份"]=true, ["瓶"]=true, ["套"]=true,
+    ["人"]=true, ["次"]=true, ["只"]=true, ["张"]=true}
+local function numberKey(key, size)
+    local numbers = {}
+    for num in key:gmatch("%d+%.?%d*") do numbers[#numbers+1] = num end
+    if size < 40 or #numbers < 6 then return table.concat(numbers, ":"), false end
+
+    -- In a long list, "9力/耐/智" and "9力/9耐/9智" express the same values.
+    -- Compare distinct numbers, retaining the order of explicit prices and counts.
+    local values, seen, amounts = {}, {}, {}
+    for num, pos in key:gmatch("(%d+%.?%d*)()") do
+        if not seen[num] then
+            seen[num] = true
+            values[#values+1] = num
+        end
+        local unit = key:sub(pos,pos)
+        if not units[unit] then unit = key:sub(pos,pos+2) end
+        if units[unit] then amounts[#amounts+1] = num..unit end
+    end
+    table.sort(values)
+    return "list:"..table.concat(values, ":").."/"..table.concat(amounts, ":"), true
+end
+
 local function isRepeat(msg, key, author, now, window)
     local text = compact(key)
     if text == "" then text = key end
     local _, size = text:gsub("[^\128-\191]", "")
     -- Keep prices, quantities and linked IDs distinct. Short replies like "+1"
     -- are common from multiple players, so only combine those per speaker.
-    local guard = size < 4 and author or ""
-    for num in key:gmatch("%d+%.?%d*") do guard = guard .. ":" .. num end
+    local numbers, list = numberKey(key, size)
+    local guard = (size < 4 and author or "") .. ":" .. numbers
     for link in msg:gmatch("|H([^|]+)|h") do guard = guard .. "|" .. link end
     if now >= nextCleanup then expireMessages(now) end
     local group = displayed[guard]
     if not group then group = {}; displayed[guard] = group end
     if group[text] and group[text].expires > now then return true end
-    local row = {text=text, size=size, expires=now+window}
+    local row = {text=text, size=size, list=list, expires=now+window}
     if size >= 12 then
         for _, old in pairs(group) do
             if old.expires > now and similar(row, old) then return true end
@@ -132,6 +162,8 @@ local function decide(_, event, msg, author, _, _, _, _, _, _, _, _, line, guid)
     local block = not exempt and isRepeat(msg, key, author, now, window)
     decisions[id] = block
     if kind ~= "channel" and cfg.bubbles ~= false and C_ChatBubbles and C_ChatBubbles.GetAllChatBubbles then
+        key = bubbleKey(key)
+        if key == "" then return block end
         -- Native bubbles expose text but no reliable sender. Prefer showing identical
         -- lines when one belongs to the player or a channel the user excluded.
         if exempt then
@@ -200,7 +232,7 @@ local function checkBubble(outer, now, active)
     if not child or child:IsForbidden() or not child:IsShown() or not child.String then return end
     local text = child.String:GetText()
     if not readable(text) then return end
-    local key = plain(text)
+    local key = bubbleKey(plain(text))
     if (muted[key] or 0) <= now then return end
     local f = child
     if child:GetAlpha() == 0 then
@@ -209,7 +241,7 @@ local function checkBubble(outer, now, active)
             hidden[child] = nil -- EUI now owns the native child's alpha.
             if overlay.channel ~= "say" and overlay.channel ~= "yell" then return end
             local shown = overlay.text:GetText()
-            if not readable(shown) or plain(shown) ~= key then return end
+            if not readable(shown) or bubbleKey(plain(shown)) ~= key then return end
             f = overlay
         end
     end

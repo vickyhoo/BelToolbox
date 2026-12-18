@@ -2,6 +2,7 @@
 
 - Add opt-in automatic spam filtering for public channels, Say, Yell and matching chat bubbles. Show the first message and suppress similar messages for 5 to 120 seconds without extending the interval on each repeat.
 - Reduce flicker by hiding repeated Say and Yell bubbles as they appear, including recycled frames and EUI overlays.
+- Recognize similar long lists across senders when stat values repeat or change order, while keeping explicit prices and linked items distinct.
 - Keep dismissed new spells removed during the session, use native spellbook pickup, include hunter toggles/flyout spells, and filter hidden/profession-rank entries.
 - Fix loot choice counts and player lists when multiple rolls share a loot history key or identical items roll under separate keys.
 
