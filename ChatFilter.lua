@@ -112,6 +112,8 @@ end
 -- message). Also listen for the original Say/Yell event so bubbles work independently.
 local hidden, keep, muted, decisions = {}, {}, {}, {}
 local tick, elapsed, window = nil, 0, 15
+local scanBubbles
+local fastFrames = 0
 local function decide(_, event, msg, author, _, _, _, _, _, _, _, _, line, guid)
     local cfg = ns.GetChatFilter()
     local kind = channels[event]
@@ -135,23 +137,31 @@ local function decide(_, event, msg, author, _, _, _, _, _, _, _, _, line, guid)
         elseif muted[key] then
             muted[key] = nil -- A fresh allowed line can outlive a short detection window.
         else
+            -- Learn the pool on the first two lines, before a repeat reuses it.
+            if not block then scanBubbles(now, true) end
             return block
         end
-        elapsed = 0.1 -- check on the next frame, then briefly poll for late/recycled bubbles
+        -- The engine can create the balloon either side of the chat event.
+        -- Handle existing frames now and catch delayed text on the next few frames.
+        scanBubbles(now)
+        fastFrames = 3
         events:Show()
     end
     return block
 end
 
 -- EUI draws a separate UIParent overlay, leaving the native text at alpha zero.
--- Learn its outer -> overlay association only on a cache miss for a matching ad.
-local overlays, nextLookup = {}, 0
+-- A newly created overlay must not wait for the periodic cache refresh.
+local overlays, nextLookup, childCount = {}, 0, nil
 local function findOverlay(outer, now)
     local cb = EllesmereUI and EllesmereUI.ChatBubbles
     if not cb or not cb.DB then return end
     local cfg = cb.DB(false)
     if not cfg or not cfg.enabled then return end
-    if not overlays[outer] and now >= nextLookup then
+    if overlays[outer] then return overlays[outer] end
+    local count = UIParent.GetNumChildren and UIParent:GetNumChildren()
+    if count ~= childCount or now >= nextLookup then
+        childCount = count
         nextLookup = now + 1
         for _, f in ipairs({UIParent:GetChildren()}) do
             if type(f) == "table" and type(rawget(f,"outer")) == "table" and not f:IsForbidden()
@@ -167,15 +177,18 @@ local function restore(f, alpha)
     if not f:IsForbidden() and not f:IsProtected() and f:GetAlpha() == 0 then f:SetAlpha(alpha) end
 end
 local function release(f)
+    if not hidden[f] then return end
     pcall(restore, f, hidden[f])
     hidden[f] = nil
 end
 local function clear()
     for f in pairs(hidden) do release(f) end
     wipe(keep); wipe(muted); wipe(decisions); wipe(bursts)
+    fastFrames, elapsed = 0, 0
     events:Hide()
 end
 
+local writingAlpha
 local function checkBubble(outer, now, active)
     if outer:IsForbidden() or not outer:IsShown() then return end
     local child = outer:GetChildren()
@@ -183,7 +196,7 @@ local function checkBubble(outer, now, active)
     local text = child.String:GetText()
     if not readable(text) then return end
     local key = plain(text)
-    if not muted[key] then return end
+    if (muted[key] or 0) <= now then return end
     local f = child
     if child:GetAlpha() == 0 then
         local overlay = findOverlay(outer, now)
@@ -199,29 +212,72 @@ local function checkBubble(outer, now, active)
     local alpha = f:GetAlpha()
     if secret(alpha) then return end
     if alpha > 0 then
-        f:SetAlpha(0)
-        hidden[f] = alpha
+        writingAlpha = f
+        local ok = pcall(f.SetAlpha, f, 0)
+        writingAlpha = nil
+        if ok then hidden[f] = alpha end
     end
-    active[f] = true
+    if active then active[f] = true end
+end
+
+-- The engine recycles bubble frames. React before the first paint on reuse, and
+-- give the original alpha back on hide so a new speaker starts with a clean slate.
+local watched = setmetatable({}, {__mode="k"})
+local function onShow(outer)
+    if not next(muted) or IsInInstance() then return end
+    pcall(checkBubble, outer, GetTime())
+    fastFrames = 3
+end
+local function onHide(outer)
+    local child = watched[outer]
+    if child then release(child) end
+    local overlay = overlays[outer]
+    if overlay then release(overlay) end
+end
+local function watchBubble(outer)
+    if watched[outer] or outer:IsForbidden() or outer:IsProtected() then return end
+    local child = outer:GetChildren()
+    if not child or child:IsForbidden() or child:IsProtected() then return end
+    watched[outer] = child
+    outer:HookScript("OnShow", onShow)
+    outer:HookScript("OnHide", onHide)
+    -- EUI finishes drawing its overlay by blanking the native child. Its draw
+    -- can run after both our chat callback and OnShow in the same frame.
+    if EllesmereUI and EllesmereUI.ChatBubbles and hooksecurefunc then
+        hooksecurefunc(child, "SetAlpha", function(self, alpha)
+            if writingAlpha ~= self and not secret(alpha) and alpha == 0 then onShow(outer) end
+        end)
+    end
 end
 
 local active = {}
+scanBubbles = function(now, prepare)
+    wipe(active)
+    local filtering = next(muted)
+    if (prepare or filtering) and not IsInInstance() then
+        local ok, list = pcall(C_ChatBubbles.GetAllChatBubbles, false)
+        if not ok or type(list) ~= "table" then return end
+        -- A frame can become forbidden between enumeration and reading its children.
+        for _, outer in ipairs(list) do
+            if not watched[outer] then pcall(watchBubble, outer) end
+            if filtering then pcall(checkBubble, outer, now, active) end
+        end
+    end
+    for f in pairs(hidden) do if not active[f] then release(f) end end
+end
+
 events:SetScript("OnUpdate", function(self, dt)
     elapsed = elapsed + dt
-    if elapsed < 0.1 then return end
+    if fastFrames > 0 then
+        fastFrames = fastFrames - 1
+    elseif elapsed < 0.1 then
+        return
+    end
     elapsed = 0
     local now = GetTime()
     for k, t in pairs(keep) do if t <= now then keep[k] = nil end end
     for k, t in pairs(muted) do if t <= now then muted[k] = nil end end
-    wipe(active)
-    if next(muted) and not IsInInstance() then
-        local ok, list = pcall(C_ChatBubbles.GetAllChatBubbles, false)
-        if ok and type(list) == "table" then
-            -- A frame can become forbidden between enumeration and reading its children.
-            for _, outer in ipairs(list) do pcall(checkBubble, outer, now, active) end
-        end
-    end
-    for f in pairs(hidden) do if not active[f] then release(f) end end
+    scanBubbles(now)
     if not next(muted) and not next(keep) then self:Hide() end
 end)
 
