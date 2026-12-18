@@ -27,6 +27,7 @@ QuickBindings.lua
 ConsumableFlyouts.lua
 Consumables.lua
 ChatBar.lua
+ChatFilter.lua
 ChatCopyEnhancements.lua
 MailContacts.lua
 TradeReceipt.lua

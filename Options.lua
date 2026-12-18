@@ -223,6 +223,33 @@ local registered = EUI.RegisterPlugin(addonName, {
                 Toggle("Collect the ItemRack minimap button",function()return ns.GetEnhancements().collectItemRack==true end,
                     function(v)ns.GetEnhancements().collectItemRack=v;ns.RefreshItemRackButton()end,
                     "Let EUI group the ItemRack Forever button. Keep the minimap button enabled in ItemRack's settings.")
+                Header("Chat filtering")
+                local filterRow=Toggle("Filter public chat ads",function()return ns.GetChatFilter().enabled==true end,
+                    function(v)ns.GetChatFilter().enabled=v;ns.RefreshChatFilter()end,
+                    "Filter Chinese service ads in chat and overhead bubbles. Your own messages are exempt. Disabled by default.")
+                if EUI.BuildInlineCog and not EUI._prebuilding then
+                    local function FilterOption(key,label,default)
+                        return {type="toggle",label=L(label),
+                            get=function()local v=ns.GetChatFilter()[key];if v==nil then return default end;return v end,
+                            set=function(v)ns.GetChatFilter()[key]=v;ns.RefreshChatFilter()end}
+                    end
+                    EUI.BuildInlineCog(filterRow,{
+                        title=L("Chat filtering"),minWidth=420,
+                        anchorTo=filterRow,relPoint="RIGHT",gap=70,chain=false,
+                        rows={
+                            FilterOption("channel","Public channels (General, Trade, etc.)",true),
+                            FilterOption("say","Say (/say)",true),
+                            FilterOption("yell","Yell (/yell)",true),
+                            FilterOption("bubbles","Hide matching speech bubbles",true),
+                            FilterOption("enchant","Enchanting ads and price lists",true),
+                            FilterOption("mage","Mage food, water and portal ads",true),
+                            FilterOption("repeatLong","Hide repeated long messages for 60s",false),
+                            {type="input",label=L("Block words (comma-separated)"),inputWidth=185,inputJustify="LEFT",commitOnBlur=true,
+                                get=function()return ns.GetChatFilter().words or "" end,
+                                set=function(v)ns.GetChatFilter().words=v;ns.RefreshChatFilter()end},
+                        },
+                    })
+                end
                 Header("Chat Copy Window")
                 Toggle("Enable chat copy enhancements",ns.IsChatCopyEnabled,
                     function(v)local db=ns.GetSettings();db.chatCopy=db.chatCopy or {};db.chatCopy.enabled=v;ns.RefreshChatCopy()end,
