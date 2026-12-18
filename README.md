@@ -69,9 +69,8 @@ Features marked *(off by default)* must be enabled in settings.
 - **Loot**: move Group Loot in EUI Unlock Mode; show Need, Greed and Pass counts on roll buttons *(off by default)*.
 - **Ship and zeppelin timers** *(off by default)*: arrival and departure countdowns under EUI map transport icons and OpenMap dock icons. Stand still aboard to calibrate.
 - **Trade receipt whispers** *(off by default)*: after a successful trade, whisper a summary of items and gold to your trade partner.
-- **Chat filtering** *(off by default)* covers public channels, Say and Yell. The cog controls channels, Chinese enchanting and Mage service ads, matching speech bubbles and optional comma-separated block words. Your own messages are exempt. Bubbles are matched by text outside instances when readable.
-  - Burst filtering works without keywords. It hides the third and subsequent repeats in 15 seconds, combines senders at 4 characters and recognizes minor edits at 12 characters. Prices, quantities and links are compared separately.
-  - Optional 60-second filtering keeps only the first copy of identical messages of at least 12 characters across senders and channels.
+- **Automatic spam filtering** *(off by default)* hides the third and subsequent similar messages within 5, 10, 15 (default), 30, 60 or 120 seconds. Use the cog to select the detection window and toggle public channels, Say, Yell and matching speech bubbles.
+  - Filtering combines senders at 4 characters and recognizes minor edits at 12 characters. Prices, quantities and links are compared separately. Your own messages are exempt. Bubbles are matched by text outside instances when readable.
 - **Chat copy window**: drag, resize, search by name or text, keep channel colors and class-colored names.
 - **Data bars**: original Bel Toolbox micro-menu icons, optionally class-colored.
 - **Newly learned spells** *(off by default)*: a panel listing new spells and ranks, with an option to replace lower ranks on your action bars.

@@ -224,30 +224,27 @@ local registered = EUI.RegisterPlugin(addonName, {
                     function(v)ns.GetEnhancements().collectItemRack=v;ns.RefreshItemRackButton()end,
                     "Let EUI group the ItemRack Forever button. Keep the minimap button enabled in ItemRack's settings.")
                 Header("Chat filtering")
-                local filterRow=Toggle("Filter public chat ads",function()return ns.GetChatFilter().enabled==true end,
+                local filterRow=Toggle("Automatic spam filtering",function()return ns.GetChatFilter().enabled==true end,
                     function(v)ns.GetChatFilter().enabled=v;ns.RefreshChatFilter()end,
-                    "Filter spam and Chinese service ads in chat and speech bubbles. No keywords required. Your own messages are exempt.")
+                    "Hide the third and later similar messages within the selected time window. Your own messages are exempt.")
                 if EUI.BuildInlineCog and not EUI._prebuilding then
-                    local function FilterOption(key,label,default)
+                    local windows={}
+                    for _,seconds in ipairs(ns.ChatFilterWindows)do windows[seconds]=L("%d seconds",seconds)end
+                    local function FilterOption(key,label)
                         return {type="toggle",label=L(label),
-                            get=function()local v=ns.GetChatFilter()[key];if v==nil then return default end;return v end,
+                            get=function()return ns.GetChatFilter()[key]~=false end,
                             set=function(v)ns.GetChatFilter()[key]=v;ns.RefreshChatFilter()end}
                     end
                     EUI.BuildInlineCog(filterRow,{
-                        title=L("Chat filtering"),minWidth=420,
+                        title=L("Automatic spam filtering"),minWidth=320,
                         anchorTo=filterRow,relPoint="RIGHT",gap=70,chain=false,
                         rows={
-                            FilterOption("channel","Public channels (General, Trade, etc.)",true),
-                            FilterOption("say","Say (/say)",true),
-                            FilterOption("yell","Yell (/yell)",true),
-                            FilterOption("bubbles","Hide matching speech bubbles",true),
-                            FilterOption("enchant","Enchanting ads and price lists",true),
-                            FilterOption("mage","Mage food, water and portal ads",true),
-                            FilterOption("burst","Hide similar messages from the third in 15s",true),
-                            FilterOption("repeatLong","Hide repeated long messages for 60s",false),
-                            {type="input",label=L("Block words (comma-separated)"),inputWidth=185,inputJustify="LEFT",commitOnBlur=true,
-                                get=function()return ns.GetChatFilter().words or "" end,
-                                set=function(v)ns.GetChatFilter().words=v;ns.RefreshChatFilter()end},
+                            {type="dropdown",label=L("Detection window"),values=windows,order=ns.ChatFilterWindows,
+                                get=ns.ChatFilterWindow,set=function(v)ns.GetChatFilter().seconds=v;ns.RefreshChatFilter()end},
+                            FilterOption("channel","Public channels (General, Trade, etc.)"),
+                            FilterOption("say","Say (/say)"),
+                            FilterOption("yell","Yell (/yell)"),
+                            FilterOption("bubbles","Hide matching speech bubbles"),
                         },
                     })
                 end

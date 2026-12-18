@@ -1,6 +1,6 @@
 # Bel Toolbox 1.0.9-dev
 
-- Filter service ads and bursts of similar messages in public channels, Say, Yell and readable chat bubbles. Enable chat filtering to use automatic spam detection without setting any keywords.
+- Add opt-in automatic spam filtering for public channels, Say, Yell and matching chat bubbles. Choose a detection window from 5 to 120 seconds.
 - Keep dismissed new spells removed during the session, use native spellbook pickup, include hunter toggles/flyout spells, and filter hidden/profession-rank entries.
 - Fix loot choice counts and player lists when multiple rolls share a loot history key or identical items roll under separate keys.
 
